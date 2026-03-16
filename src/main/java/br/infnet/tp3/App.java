@@ -10,8 +10,6 @@ public class App {
         order.addItem(new OrderItem("Mouse", 2, 80.0));
 
         // Item 3 da Rubrica: Ocultar delegados.
-        // O App não sabe mais como o email é enviado ou a fatura impressa.
-        // Ele apenas manda fechar o pedido!
         order.checkout();
     }
 }
@@ -67,7 +65,7 @@ class Order {
         EmailService.sendEmail(client.getEmail(), "Pedido recebido! Obrigado pela compra.");
     }
 
-    // Método principal que orquestra o fechamento do pedido
+
     public void checkout() {
         printInvoice();
         sendConfirmationEmail();
@@ -114,7 +112,7 @@ class OrderItem {
     public int getQuantity() { return quantity; }
     public double getPrice() { return price; }
 
-    // Já resolvemos uma lógica aqui: a própria linha do item sabe calcular seu total!
+
     public double getTotal() {
         return price * quantity;
     }
