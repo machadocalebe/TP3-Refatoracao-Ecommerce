@@ -1,57 +1,76 @@
 package br.infnet.tp3;
-
 import java.util.*;
 
 public class App {
     public static void main(String[] args) {
-        // Agora instanciamos o Cliente primeiro
         Client client = new Client("João", "joao@email.com");
-
-        // Passamos o cliente para o Pedido
         Order order = new Order(client);
 
-        // Adicionamos os objetos fechados, sem mexer em 3 listas diferentes!
         order.addItem(new OrderItem("Notebook", 1, 3500.0));
         order.addItem(new OrderItem("Mouse", 2, 80.0));
 
-        order.printInvoice();
-        order.sendEmail();
+        // Item 3 da Rubrica: Ocultar delegados.
+        // O App não sabe mais como o email é enviado ou a fatura impressa.
+        // Ele apenas manda fechar o pedido!
+        order.checkout();
     }
 }
 
 class Order {
-    // Atributos agora são privados (Encapsulamento - Item 1)
     private Client client;
     private List<OrderItem> items = new ArrayList<>();
     private double discountRate = 0.1;
 
-    // Construtor exige um cliente
     public Order(Client client) {
         this.client = client;
     }
 
-    // Método seguro para adicionar itens na lista
     public void addItem(OrderItem item) {
         this.items.add(item);
     }
 
-    public void printInvoice() {
-        double total = 0;
-        System.out.println("Cliente: " + client.getName());
-
-        // O loop agora percorre os objetos OrderItem em vez de índices numéricos
+    // --- ITEM 6: Funções auxiliares para cálculos ---
+    private double calculateSubtotal() {
+        double subtotal = 0;
         for (OrderItem item : items) {
-            System.out.println(item.getQuantity() + "x " + item.getProductName() + " - R$" + item.getPrice());
-            total += item.getTotal(); // Usamos o método getTotal() que criamos no OrderItem!
+            subtotal += item.getTotal();
         }
-
-        System.out.println("Subtotal: R$" + total);
-        System.out.println("Desconto: R$" + (total * discountRate));
-        System.out.println("Total final: R$" + (total * (1 - discountRate)));
+        return subtotal;
     }
 
-    public void sendEmail() {
+    // --- ITEM 4 e 7: Usando a DiscountPolicy (Removendo código morto) ---
+    private double calculateDiscountAmount() {
+        return DiscountPolicy.calculateDiscount(calculateSubtotal(), discountRate);
+    }
+
+    private double calculateFinalTotal() {
+        return calculateSubtotal() - calculateDiscountAmount();
+    }
+
+    // --- ITEM 6: Função auxiliar para impressão ---
+    private void printItems() {
+        for (OrderItem item : items) {
+            System.out.println(item.getQuantity() + "x " + item.getProductName() + " - R$" + item.getPrice());
+        }
+    }
+
+    private void printInvoice() {
+        System.out.println("Cliente: " + client.getName());
+        printItems();
+        System.out.println("Subtotal: R$" + calculateSubtotal());
+        System.out.println("Desconto: R$" + calculateDiscountAmount());
+        System.out.println("Total final: R$" + calculateFinalTotal());
+    }
+
+    // --- ITEM 3: Ocultando a dependência do EmailService ---
+    private void sendConfirmationEmail() {
         EmailService.sendEmail(client.getEmail(), "Pedido recebido! Obrigado pela compra.");
+    }
+
+    // Método principal que orquestra o fechamento do pedido
+    public void checkout() {
+        printInvoice();
+        sendConfirmationEmail();
     }
 }
 
